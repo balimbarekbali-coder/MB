@@ -1,0 +1,16 @@
+{
+  "name": "LIONORA — The Wild Kingdom of Chess",
+  "short_name": "LIONORA",
+  "description": "Fantasy 3D & 2D Chess with Royal Gold and Royal Silver forest-animal armies.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0A1222",
+  "theme_color": "#101B32",
+  "icons": [
+    {
+      "src": "./assets/capture3_royals.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

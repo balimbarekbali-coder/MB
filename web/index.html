@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#101B32" />
+  <title>LIONORA — The Wild Kingdom of Chess</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./assets/capture3_royals.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- MAIN MENU SCREEN -->
+    <section id="menu-screen" class="screen menu-screen">
+      <div class="bg-layer"></div>
+      <div class="bg-vignette"></div>
+
+      <header class="hud-top">
+        <button id="btn-crest-gallery" class="crest-pill" type="button">
+          <img src="./assets/capture3_royals.png" alt="Lionora Crest" class="crest-avatar" />
+          <div class="crest-text">
+            <span class="crest-title" data-i18n="appName">LIONORA</span>
+            <span class="crest-sub" data-i18n="tagline">The Wild Kingdom of Chess</span>
+          </div>
+        </button>
+
+        <div class="hud-actions">
+          <button id="btn-menu-coins" class="gold-pill-btn coins-pill" type="button">🪙 <span id="menu-coins-val">500</span></button>
+          <button id="btn-lang" class="gold-pill-btn" type="button">English</button>
+          <button id="btn-menu-sound" class="gold-circle-btn" type="button" aria-label="Sound">🔊</button>
+          <button id="btn-menu-settings" class="gold-circle-btn" type="button" aria-label="Settings">⚙️</button>
+        </div>
+      </header>
+
+      <main class="menu-main">
+        <div class="hero-card" id="hero-gallery-trigger">
+          <img src="./assets/capture2_kingdom.png" alt="LIONORA Kingdom" class="hero-img" />
+          <div class="hero-overlay">
+            <div>
+              <h1 class="hero-title" data-i18n="appName">LIONORA</h1>
+              <p class="hero-sub" data-i18n="tagline">The Wild Kingdom of Chess</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-stack">
+          <button id="btn-resume" class="jewel-btn emerald hidden" type="button">
+            <span class="jewel-icon">▶</span>
+            <span class="jewel-copy">
+              <strong data-i18n="resumeMatch">Resume Saved Battle</strong>
+              <small data-i18n="localTwoPlayer">Local Two-Player</small>
+            </span>
+          </button>
+
+          <button id="btn-play-2p" class="jewel-btn crimson" type="button">
+            <span class="jewel-icon">⚔️</span>
+            <span class="jewel-copy">
+              <strong data-i18n="localTwoPlayer">Local Two-Player</strong>
+              <small data-i18n="localTwoPlayerDesc">Pass &amp; play with Royal Clocks on this device</small>
+            </span>
+          </button>
+
+          <button id="btn-play-practice" class="jewel-btn sapphire" type="button">
+            <span class="jewel-icon">🛡️</span>
+            <span class="jewel-copy">
+              <strong data-i18n="practiceMode">Practice Arena</strong>
+              <small data-i18n="practiceModeDesc">Single-player training with Undo &amp; free 3D camera</small>
+            </span>
+          </button>
+
+          <button id="btn-open-gallery" class="jewel-btn amber" type="button">
+            <span class="jewel-icon">👑</span>
+            <span class="jewel-copy">
+              <strong data-i18n="royalGallery">Kingdom Artwork &amp; Army</strong>
+              <small>Royal Gold vs Royal Silver • 32</small>
+            </span>
+          </button>
+
+          <div class="coming-grid">
+            <button class="coming-tile live-tile crimson" data-hub="playOnline" type="button">
+              <div class="coming-top"><span>🌐</span><span class="coming-badge" data-i18n="liveBadge">LIVE</span></div>
+              <span class="coming-title" data-i18n="playOnline">Play Online</span>
+            </button>
+            <button class="coming-tile live-tile sapphire" data-hub="playVsAi" type="button">
+              <div class="coming-top"><span>🤖</span><span class="coming-badge" data-i18n="liveBadge">LIVE</span></div>
+              <span class="coming-title" data-i18n="playVsAi">Play vs AI</span>
+            </button>
+            <button class="coming-tile live-tile emerald" data-hub="friends" type="button">
+              <div class="coming-top"><span>👥</span><span class="coming-badge" data-i18n="liveBadge">LIVE</span></div>
+              <span class="coming-title" data-i18n="friends">Play with Friends</span>
+            </button>
+            <button class="coming-tile live-tile amethyst" data-hub="tournaments" type="button">
+              <div class="coming-top"><span>🏆</span><span class="coming-badge" data-i18n="liveBadge">LIVE</span></div>
+              <span class="coming-title" data-i18n="tournaments">Tournaments</span>
+            </button>
+            <button class="coming-tile live-tile amber" data-hub="shop" type="button">
+              <div class="coming-top"><span>🛒</span><span class="coming-badge" id="shop-coins-badge">500 🪙</span></div>
+              <span class="coming-title" data-i18n="shop">Royal Armory Shop</span>
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <footer class="bottom-dock">
+        <button id="btn-dock-gallery" class="gold-circle-btn" type="button" aria-label="Gallery">✨</button>
+        <div class="motto-plaque" data-i18n="motto">Rule the Kingdom. Master the Game.</div>
+        <button id="btn-dock-settings" class="gold-circle-btn" type="button" aria-label="Settings">⚙️</button>
+      </footer>
+    </section>
+
+    <!-- GAME ARENA SCREEN -->
+    <section id="arena-screen" class="screen arena-screen hidden">
+      <div class="arena-bg"></div>
+      <div class="arena-layout">
+        <div class="arena-board-col">
+          <div class="arena-topbar">
+            <div class="arena-title-wrap">
+              <button id="btn-back-menu" class="gold-circle-btn" type="button" aria-label="Back">←</button>
+              <div>
+                <div class="arena-brand" data-i18n="appName">LIONORA</div>
+                <div id="arena-mode-label" class="arena-mode-sub">Local Two-Player</div>
+              </div>
+            </div>
+            <div class="hud-actions">
+              <button id="btn-toggle-view" class="gold-pill-btn" type="button">3D</button>
+              <button id="btn-arena-sound" class="gold-circle-btn" type="button" aria-label="Sound">🔊</button>
+              <button id="btn-arena-settings" class="gold-circle-btn" type="button" aria-label="Settings">⚙️</button>
+            </div>
+          </div>
+
+          <div id="status-banner" class="status-banner">
+            <span id="status-text">Royal Gold's Turn</span>
+            <button id="btn-play-again" class="gold-pill-btn hidden" type="button" data-i18n="playAgain">Play Again</button>
+          </div>
+
+          <div id="clock-top" class="clock-banner"></div>
+
+          <div class="canvas-stage">
+            <canvas id="chess-canvas"></canvas>
+          </div>
+
+          <div id="controls-hint" class="controls-hint" data-i18n="boardControlsHint">
+            Drag to orbit 3D • Scroll/Pinch to zoom • Click squares to move
+          </div>
+
+          <div id="clock-bottom" class="clock-banner"></div>
+
+          <div class="arena-actions">
+            <button id="btn-undo" class="arena-action-btn" type="button">↩ <span data-i18n="undo">Undo</span></button>
+            <button id="btn-flip" class="arena-action-btn" type="button">🔄 <span data-i18n="flipBoard">Flip</span></button>
+            <button id="btn-reset-cam" class="arena-action-btn" type="button">🎯 <span data-i18n="resetCamera">Reset 3D</span></button>
+            <button id="btn-restart" class="arena-action-btn" type="button">♻️ <span data-i18n="restart">Restart</span></button>
+          </div>
+        </div>
+
+        <aside class="arena-side-col">
+          <h2 class="side-heading" data-i18n="moveHistory">Move Chronicle</h2>
+          <div id="move-history-list" class="move-history-list"></div>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODALS -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div id="modal-content" class="modal-card"></div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

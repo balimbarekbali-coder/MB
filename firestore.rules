@@ -1,0 +1,352 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && isValidId(data.userId) &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+             data.rating is int && data.rating >= 100 && data.rating <= 4000 &&
+             data.coins is int && data.coins >= 0 && data.coins <= 10000000 &&
+             data.gems is int && data.gems >= 0 && data.gems <= 100000 &&
+             data.wins is int && data.wins >= 0 &&
+             data.losses is int && data.losses >= 0 &&
+             data.draws is int && data.draws >= 0 &&
+             data.unlockedThemes is list && data.unlockedThemes.size() >= 1 && data.unlockedThemes.size() <= 20 &&
+             data.unlockedThemes[0] is string &&
+             data.equippedTheme is string &&
+             data.equippedTheme in ['classic_navy', 'emerald_forest', 'crimson_throne', 'imperial_gold'] &&
+             data.equippedTheme in data.unlockedThemes &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMatchmakingTicket(data) {
+      return data.userId is string && isValidId(data.userId) &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+             data.rating is int && data.rating >= 100 && data.rating <= 4000 &&
+             data.timeControl is string && data.timeControl in ['BLITZ_5_0', 'RAPID_10_5', 'CLASSICAL_15_10'] &&
+             data.status is string && data.status in ['waiting', 'matched'] &&
+             (!('matchedMatchId' in data) || (data.matchedMatchId is string && isValidId(data.matchedMatchId))) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMatch(data) {
+      return data.hostUid is string && isValidId(data.hostUid) &&
+             data.goldUid is string && isValidId(data.goldUid) &&
+             data.silverUid is string && data.silverUid.size() <= 128 &&
+             (data.silverUid == '' || isValidId(data.silverUid)) &&
+             data.goldName is string && data.goldName.size() >= 1 && data.goldName.size() <= 40 &&
+             data.silverName is string && data.silverName.size() <= 40 &&
+             data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 2 &&
+             data.memberUids[0] is string &&
+             data.mode is string && data.mode in ['online', 'friends', 'tournament'] &&
+             (!('roomCode' in data) || (data.roomCode is string && data.roomCode.size() == 6 && data.roomCode.matches('^[A-Z0-9]+$'))) &&
+             (!('tournamentId' in data) || (data.tournamentId is string && isValidId(data.tournamentId))) &&
+             data.timeControl is string && data.timeControl in ['UNLIMITED', 'BLITZ_5_0', 'RAPID_10_5', 'CLASSICAL_15_10'] &&
+             data.fen is string && data.fen.size() >= 10 && data.fen.size() <= 120 &&
+             (!('lastMoveAlg' in data) || (data.lastMoveAlg is string && data.lastMoveAlg.size() >= 4 && data.lastMoveAlg.size() <= 6)) &&
+             data.movesAlg is list && data.movesAlg.size() <= 400 &&
+             (data.movesAlg.size() == 0 || data.movesAlg[0] is string) &&
+             data.turn is string && data.turn in ['ROYAL_GOLD', 'ROYAL_SILVER'] &&
+             data.status is string && data.status in ['waiting', 'active', 'finished'] &&
+             data.outcome is string && data.outcome in ['none', 'checkmate_gold', 'checkmate_silver', 'stalemate', 'draw', 'resign_gold', 'resign_silver', 'timeout_gold', 'timeout_silver'] &&
+             (!('winnerUid' in data) || (data.winnerUid is string && data.winnerUid.size() <= 128)) &&
+             data.goldRemainingMillis is int && data.goldRemainingMillis >= 0 && data.goldRemainingMillis <= 3600000 &&
+             data.silverRemainingMillis is int && data.silverRemainingMillis >= 0 && data.silverRemainingMillis <= 3600000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTournament(data) {
+      return data.title is string && data.title.size() >= 3 && data.title.size() <= 50 &&
+             data.creatorUid is string && isValidId(data.creatorUid) &&
+             data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 40 &&
+             data.timeControl is string && data.timeControl in ['BLITZ_5_0', 'RAPID_10_5', 'CLASSICAL_15_10'] &&
+             data.maxPlayers is int && data.maxPlayers in [4, 8] &&
+             data.entryFeeCoins is int && data.entryFeeCoins >= 0 && data.entryFeeCoins <= 500 &&
+             data.prizeCoins is int && data.prizeCoins >= 50 && data.prizeCoins <= 5000 &&
+             data.participantUids is list && data.participantUids.size() >= 1 && data.participantUids.size() <= data.maxPlayers &&
+             data.participantUids[0] is string &&
+             data.participantNames is list && data.participantNames.size() == data.participantUids.size() &&
+             data.participantNames[0] is string &&
+             data.participantPoints is list && data.participantPoints.size() == data.participantUids.size() &&
+             data.participantPoints[0] is int &&
+             data.status is string && data.status in ['open', 'in_progress', 'completed'] &&
+             (!('championUid' in data) || (data.championUid is string && data.championUid.size() <= 128)) &&
+             (!('championName' in data) || (data.championName is string && data.championName.size() <= 40)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // 1. User Wallet & Profile (Strict owner isolation)
+    match /users/{userId} {
+      allow get, list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'rating', 'coins', 'gems',
+                         'wins', 'losses', 'draws', 'unlockedThemes', 'equippedTheme',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'rating', 'coins', 'gems',
+                         'wins', 'losses', 'draws', 'unlockedThemes', 'equippedTheme',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().coins == 500 &&
+                       incoming().gems == 25 &&
+                       incoming().rating == 1200 &&
+                       incoming().wins == 0 &&
+                       incoming().losses == 0 &&
+                       incoming().draws == 0 &&
+                       incoming().unlockedThemes == ['classic_navy'] &&
+                       incoming().equippedTheme == 'classic_navy' &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserProfile(incoming()) &&
+                       (
+                         // Equip unlocked theme or update display name
+                         incoming().diff(existing()).affectedKeys().hasOnly(['equippedTheme', 'displayName', 'updatedAt']) ||
+                         // Purchase shop item by spending coins or gems
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['coins', 'gems', 'unlockedThemes', 'equippedTheme', 'updatedAt']) &&
+                           incoming().coins <= existing().coins &&
+                           incoming().gems <= existing().gems &&
+                           (incoming().coins < existing().coins || incoming().gems < existing().gems) &&
+                           incoming().unlockedThemes.size() == existing().unlockedThemes.size() + 1 &&
+                           incoming().unlockedThemes.hasAll(existing().unlockedThemes)
+                         ) ||
+                         // Record match outcome reward (bounded per match)
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['coins', 'gems', 'rating', 'wins', 'losses', 'draws', 'updatedAt']) &&
+                           incoming().coins >= existing().coins &&
+                           incoming().coins <= existing().coins + 200 &&
+                           incoming().gems >= existing().gems &&
+                           incoming().gems <= existing().gems + 10 &&
+                           incoming().rating >= existing().rating - 40 &&
+                           incoming().rating <= existing().rating + 40 &&
+                           (incoming().wins + incoming().losses + incoming().draws) == (existing().wins + existing().losses + existing().draws + 1)
+                         )
+                       );
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    // 2. Matchmaking Queue
+    match /matchmaking_queue/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) &&
+                    (existing().userId == request.auth.uid || existing().status == 'waiting');
+      allow list: if isSignedIn() &&
+                     (resource.data.userId == request.auth.uid || resource.data.status == 'waiting');
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'waiting' &&
+                       !('matchedMatchId' in incoming()) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'rating', 'timeControl',
+                         'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'rating', 'timeControl',
+                         'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidMatchmakingTicket(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidMatchmakingTicket(incoming()) &&
+                       (
+                         // Owner refreshes ticket while waiting
+                         (
+                           request.auth.uid == userId &&
+                           existing().status == 'waiting' &&
+                           incoming().status == 'waiting' &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'rating', 'timeControl', 'updatedAt'])
+                         ) ||
+                         // Opponent pairs with waiting ticket in same transaction creating the match
+                         (
+                           existing().status == 'waiting' &&
+                           existing().userId != request.auth.uid &&
+                           incoming().status == 'matched' &&
+                           ('matchedMatchId' in incoming()) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'matchedMatchId', 'updatedAt']) &&
+                           existsAfter(/databases/$(database)/documents/matches/$(incoming().matchedMatchId))
+                         )
+                       );
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    // 3. Real-Time Chess Matches (Online, Friends, Tournaments)
+    match /matches/{matchId} {
+      allow get: if isSignedIn() && isValidId(matchId) &&
+                    (request.auth.uid in existing().memberUids || existing().status == 'waiting');
+
+      allow list: if isSignedIn() &&
+                     (request.auth.uid in resource.data.memberUids ||
+                      (resource.data.status == 'waiting' && resource.data.mode == 'friends'));
+
+      allow create: if isSignedIn() &&
+                       isValidId(matchId) &&
+                       incoming().hostUid == request.auth.uid &&
+                       request.auth.uid in incoming().memberUids &&
+                       (incoming().goldUid == request.auth.uid || incoming().silverUid == request.auth.uid) &&
+                       incoming().keys().hasAll([
+                         'hostUid', 'goldUid', 'silverUid', 'goldName', 'silverName',
+                         'memberUids', 'mode', 'timeControl', 'fen', 'movesAlg',
+                         'turn', 'status', 'outcome', 'goldRemainingMillis',
+                         'silverRemainingMillis', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'hostUid', 'goldUid', 'silverUid', 'goldName', 'silverName',
+                         'memberUids', 'mode', 'roomCode', 'tournamentId', 'timeControl',
+                         'fen', 'lastMoveAlg', 'movesAlg', 'turn', 'status', 'outcome',
+                         'winnerUid', 'goldRemainingMillis', 'silverRemainingMillis',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidMatch(incoming()) &&
+                       (!(incoming().mode == 'tournament') || ('tournamentId' in incoming() && exists(/databases/$(database)/documents/tournaments/$(incoming().tournamentId))));
+
+      allow update: if isSignedIn() &&
+                       isValidId(matchId) &&
+                       existing().status != 'finished' &&
+                       incoming().hostUid == existing().hostUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().mode == existing().mode &&
+                       isValidMatch(incoming()) &&
+                       (
+                         // Join open waiting friend/tournament room as Royal Silver
+                         (
+                           existing().status == 'waiting' &&
+                           existing().silverUid == '' &&
+                           !(request.auth.uid in existing().memberUids) &&
+                           incoming().silverUid == request.auth.uid &&
+                           incoming().status == 'active' &&
+                           incoming().memberUids.size() == 2 &&
+                           request.auth.uid in incoming().memberUids &&
+                           existing().goldUid in incoming().memberUids &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'silverUid', 'silverName', 'memberUids', 'status', 'updatedAt'
+                           ])
+                         ) ||
+                         // Participant plays move / resigns / finishes active match
+                         (
+                           existing().status == 'active' &&
+                           request.auth.uid in existing().memberUids &&
+                           incoming().memberUids == existing().memberUids &&
+                           incoming().goldUid == existing().goldUid &&
+                           incoming().silverUid == existing().silverUid &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'fen', 'lastMoveAlg', 'movesAlg', 'turn', 'status',
+                             'outcome', 'winnerUid', 'goldRemainingMillis',
+                             'silverRemainingMillis', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if isSignedIn() &&
+                       isValidId(matchId) &&
+                       existing().hostUid == request.auth.uid &&
+                       existing().status == 'waiting';
+    }
+
+    // 4. Kingdom Tournaments
+    match /tournaments/{tournamentId} {
+      allow get: if isSignedIn() && isValidId(tournamentId);
+      allow list: if isSignedIn() &&
+                     (resource.data.status in ['open', 'in_progress'] ||
+                      request.auth.uid in resource.data.participantUids);
+
+      allow create: if isSignedIn() &&
+                       isValidId(tournamentId) &&
+                       incoming().creatorUid == request.auth.uid &&
+                       incoming().status == 'open' &&
+                       incoming().participantUids.size() == 1 &&
+                       incoming().participantUids[0] == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'title', 'creatorUid', 'creatorName', 'timeControl',
+                         'maxPlayers', 'entryFeeCoins', 'prizeCoins',
+                         'participantUids', 'participantNames', 'participantPoints',
+                         'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'title', 'creatorUid', 'creatorName', 'timeControl',
+                         'maxPlayers', 'entryFeeCoins', 'prizeCoins',
+                         'participantUids', 'participantNames', 'participantPoints',
+                         'status', 'championUid', 'championName',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTournament(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(tournamentId) &&
+                       existing().status != 'completed' &&
+                       incoming().creatorUid == existing().creatorUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTournament(incoming()) &&
+                       (
+                         // Join open tournament
+                         (
+                           existing().status == 'open' &&
+                           !(request.auth.uid in existing().participantUids) &&
+                           request.auth.uid in incoming().participantUids &&
+                           incoming().participantUids.size() == existing().participantUids.size() + 1 &&
+                           incoming().participantUids.hasAll(existing().participantUids) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'participantUids', 'participantNames', 'participantPoints', 'status', 'updatedAt'
+                           ])
+                         ) ||
+                         // Participant updates standings / starts or finishes tournament
+                         (
+                           request.auth.uid in existing().participantUids &&
+                           incoming().participantUids == existing().participantUids &&
+                           incoming().participantNames == existing().participantNames &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'participantPoints', 'status', 'championUid', 'championName', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if isSignedIn() &&
+                       isValidId(tournamentId) &&
+                       existing().creatorUid == request.auth.uid &&
+                       existing().status == 'open' &&
+                       existing().participantUids.size() <= 1;
+    }
+  }
+}

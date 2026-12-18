@@ -1,0 +1,358 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Player wallet, rating, match record, and Royal Shop unlocked board themes.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase user UID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name shown in kingdom lobbies."
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Kingdom Elo rating (100..4000)."
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Virtual Kingdom Gold Coins balance."
+        },
+        "gems": {
+          "type": "integer",
+          "description": "Virtual Royal Gems balance."
+        },
+        "wins": {
+          "type": "integer",
+          "description": "Total victories."
+        },
+        "losses": {
+          "type": "integer",
+          "description": "Total losses."
+        },
+        "draws": {
+          "type": "integer",
+          "description": "Total draws."
+        },
+        "unlockedThemes": {
+          "type": "array",
+          "description": "List of unlocked Royal Shop board theme IDs."
+        },
+        "equippedTheme": {
+          "type": "string",
+          "description": "Currently equipped board theme ID."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "rating",
+        "coins",
+        "gems",
+        "wins",
+        "losses",
+        "draws",
+        "unlockedThemes",
+        "equippedTheme",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MatchmakingTicket": {
+      "title": "MatchmakingTicket",
+      "description": "Online matchmaking queue entry keyed by waiting player UID.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated user UID of waiting player."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of waiting player."
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Current Elo rating."
+        },
+        "timeControl": {
+          "type": "string",
+          "enum": ["BLITZ_5_0", "RAPID_10_5", "CLASSICAL_15_10"],
+          "description": "Requested clock cadence."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["waiting", "matched"],
+          "description": "Queue ticket state."
+        },
+        "matchedMatchId": {
+          "type": "string",
+          "description": "Optional ID of created match document once paired."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "rating",
+        "timeControl",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChessMatch": {
+      "title": "ChessMatch",
+      "description": "Real-time multiplayer match document for Play Online, Play with Friends, and Tournaments.",
+      "type": "object",
+      "properties": {
+        "hostUid": {
+          "type": "string",
+          "description": "UID of the match creator."
+        },
+        "goldUid": {
+          "type": "string",
+          "description": "UID playing Royal Gold (first mover)."
+        },
+        "silverUid": {
+          "type": "string",
+          "description": "UID playing Royal Silver (empty while waiting)."
+        },
+        "goldName": {
+          "type": "string",
+          "description": "Display name for Royal Gold player."
+        },
+        "silverName": {
+          "type": "string",
+          "description": "Display name for Royal Silver player."
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Denormalized array of 1 to 2 participant UIDs."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["online", "friends", "tournament"],
+          "description": "Match origin mode."
+        },
+        "roomCode": {
+          "type": "string",
+          "description": "Optional 6-character friend invite room code."
+        },
+        "tournamentId": {
+          "type": "string",
+          "description": "Optional parent tournament ID."
+        },
+        "timeControl": {
+          "type": "string",
+          "enum": ["UNLIMITED", "BLITZ_5_0", "RAPID_10_5", "CLASSICAL_15_10"],
+          "description": "Clock cadence."
+        },
+        "fen": {
+          "type": "string",
+          "description": "Current FEN board state."
+        },
+        "lastMoveAlg": {
+          "type": "string",
+          "description": "Optional algebraic last move (e.g., e2e4)."
+        },
+        "movesAlg": {
+          "type": "array",
+          "description": "Ordered list of algebraic moves."
+        },
+        "turn": {
+          "type": "string",
+          "enum": ["ROYAL_GOLD", "ROYAL_SILVER"],
+          "description": "Army whose turn it is."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["waiting", "active", "finished"],
+          "description": "Lifecycle status."
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "none",
+            "checkmate_gold",
+            "checkmate_silver",
+            "stalemate",
+            "draw",
+            "resign_gold",
+            "resign_silver",
+            "timeout_gold",
+            "timeout_silver"
+          ],
+          "description": "Final or ongoing outcome."
+        },
+        "winnerUid": {
+          "type": "string",
+          "description": "Optional UID of winner."
+        },
+        "goldRemainingMillis": {
+          "type": "integer",
+          "description": "Royal Gold clock milliseconds remaining."
+        },
+        "silverRemainingMillis": {
+          "type": "integer",
+          "description": "Royal Silver clock milliseconds remaining."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "hostUid",
+        "goldUid",
+        "silverUid",
+        "goldName",
+        "silverName",
+        "memberUids",
+        "mode",
+        "timeControl",
+        "fen",
+        "movesAlg",
+        "turn",
+        "status",
+        "outcome",
+        "goldRemainingMillis",
+        "silverRemainingMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Tournament": {
+      "title": "Tournament",
+      "description": "Cloud-synced Kingdom Tournament bracket/standings.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Tournament title (3..50 chars)."
+        },
+        "creatorUid": {
+          "type": "string",
+          "description": "Creator UID."
+        },
+        "creatorName": {
+          "type": "string",
+          "description": "Creator display name."
+        },
+        "timeControl": {
+          "type": "string",
+          "enum": ["BLITZ_5_0", "RAPID_10_5", "CLASSICAL_15_10"],
+          "description": "Tournament clock cadence."
+        },
+        "maxPlayers": {
+          "type": "integer",
+          "description": "Maximum participants (4 or 8)."
+        },
+        "entryFeeCoins": {
+          "type": "integer",
+          "description": "Virtual coins entry fee (0..500)."
+        },
+        "prizeCoins": {
+          "type": "integer",
+          "description": "Virtual coins prize pool (50..5000)."
+        },
+        "participantUids": {
+          "type": "array",
+          "description": "Ordered participant UIDs (1..8)."
+        },
+        "participantNames": {
+          "type": "array",
+          "description": "Parallel array of participant display names."
+        },
+        "participantPoints": {
+          "type": "array",
+          "description": "Parallel array of participant tournament points."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "in_progress", "completed"],
+          "description": "Tournament lifecycle status."
+        },
+        "championUid": {
+          "type": "string",
+          "description": "Optional champion UID."
+        },
+        "championName": {
+          "type": "string",
+          "description": "Optional champion display name."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "title",
+        "creatorUid",
+        "creatorName",
+        "timeControl",
+        "maxPlayers",
+        "entryFeeCoins",
+        "prizeCoins",
+        "participantUids",
+        "participantNames",
+        "participantPoints",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only Royal player wallet, rating, and shop cosmetics."
+    },
+    "/matchmaking_queue/{userId}": {
+      "schema": { "$ref": "#/entities/MatchmakingTicket" },
+      "description": "Open online matchmaking tickets keyed by player UID."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/ChessMatch" },
+      "description": "Live multiplayer chess matches for online, friends, and tournament play."
+    },
+    "/tournaments/{tournamentId}": {
+      "schema": { "$ref": "#/entities/Tournament" },
+      "description": "Kingdom tournaments open to signed-in players."
+    }
+  }
+}

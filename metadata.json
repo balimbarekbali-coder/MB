@@ -1,0 +1,6 @@
+{
+  "name": "LIONORA",
+  "description": "The Wild Kingdom of Chess — Fantasy 3D & 2D chess with Royal Gold and Royal Silver animal armies, full FIDE rules, local 2-player, practice mode, and English/Arabic/French support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
